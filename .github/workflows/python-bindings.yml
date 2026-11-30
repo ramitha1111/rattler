@@ -36,9 +36,25 @@ jobs:
         with:
           manifest-path: py-rattler/pixi.toml
           environments: test
+      - name: Cache pixi dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pixi
+          key: ${{ runner.os }}-pixi-${{ hashFiles('py-rattler/pixi.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pixi-
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
         with:
           components: clippy, rustfmt
+      - name: Cache cargo dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/git
+          key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
       - name: Format and Lint
         run: |
           cd py-rattler
